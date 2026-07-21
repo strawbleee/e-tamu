@@ -56,7 +56,7 @@ Route::post('/feedback/cek', function (Request $request) {
     // 1. Ambil huruf kodenya saja (A, B, C, D, E, F)
     $kodeHuruf = preg_replace('/[^A-F]/', '', $nomorRaw);
 
-    // 2. Ekstrak angka murninya saja dan PAKSA KE INTEGER (Mengubah "002" atau "010" menjadi angka murni 2 atau 10)
+    // 2. Ekstrak angka murninya saja dan PAKSA KE INTEGER
     $nomorAngka = (int) preg_replace('/\D/', '', $nomorRaw);
 
     // Pemetaan kode huruf ke nama bidang yang sesuai dengan database
@@ -77,7 +77,7 @@ Route::post('/feedback/cek', function (Request $request) {
 
     // Cek keberadaan nomor berdasarkan Angka murni DAN nama Bidang khusus HARI INI
     $valid = DB::table('tamu')
-        ->where('nomor_antrian', $nomorAngka) // Mencari angka murni (misal: 2) sesuai isi database Anda
+        ->where('nomor_antrian', $nomorAngka)
         ->where('bidang', $bidang)
         ->where('tanggal_kunjungan', date('Y-m-d'))
         ->first();
@@ -115,7 +115,6 @@ Route::post('/feedback-layanan', function (Request $request) {
         return redirect('/feedback')->with('error', 'Sesi Anda telah berakhir.');
     }
 
-    // UPDATE: Berdasarkan ID tamu yang tersimpan di session
     DB::table('tamu')
         ->where('id', $idTamu)
         ->update([
@@ -146,7 +145,6 @@ Route::post('/feedback-sistem', function (Request $request) {
         return redirect('/feedback')->with('error', 'Sesi Anda telah berakhir.');
     }
 
-    // UPDATE: Berdasarkan ID tamu dan kunci status menjadi 'selesai'
     DB::table('tamu')
         ->where('id', $idTamu)
         ->update([
@@ -158,7 +156,6 @@ Route::post('/feedback-sistem', function (Request $request) {
             'updated_at'           => now(),
         ]);
 
-    // Bersihkan semua session terkait feedback setelah selesai
     session()->forget(['idTamu', 'nomorAntrian']);
 
     return redirect('/terima-kasih'); 
@@ -172,3 +169,30 @@ Route::post('/feedback-sistem', function (Request $request) {
 Route::get('/terima-kasih', function () {
     return view('terima-kasih');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Panel Admin & Dashboard Utama (BAGIAN BARU & SUDAH DISINKRONKAN)
+|--------------------------------------------------------------------------
+*/
+Route::prefix('admin')->name('admin.')->group(function () {
+    // Jalur Utama Dashboard Admin
+    Route::get('/dashboard', [TamuController::class, 'index'])->name('dashboard');
+    
+    // Jalur Menu Navigasi Sidebar
+    Route::get('/tamu', [TamuController::class, 'index'])->name('tamu.index');
+    Route::get('/kunjungan-hari-ini', [TamuController::class, 'index'])->name('kunjungan.hari-ini');
+    Route::get('/jadwal', [TamuController::class, 'index'])->name('jadwal.index');
+    Route::get('/laporan', [TamuController::class, 'index'])->name('laporan.index');
+    Route::get('/statistik', [TamuController::class, 'index'])->name('statistik');
+    Route::get('/pengaturan', [TamuController::class, 'index'])->name('pengaturan');
+});
+
+// Endpoint internal API yang dipanggil oleh fetch() JavaScript di halaman dashboard admin
+Route::get('/api/v1/admin/rekap', [TamuController::class, 'rekapApi']);
+
+// Proses Logout
+Route::post('/logout', function () { 
+    auth()->logout();
+    return redirect('/'); 
+})->name('logout');

@@ -131,15 +131,8 @@
     
 <script>
     // ==========================================
-    // 1. OTOMATIS FULLSCREEN & PENGALIHAN HALAMAN
+    // 1. TIMEOUT TRANSISI HALAMAN
     // ==========================================
-    function fullscreen(){
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }
-    document.body.addEventListener("click", fullscreen, { once: true });
-
     // Efek transisi halus (fade out) sebelum pindah halaman di detik ke 4.5
     setTimeout(function(){
         document.body.style.transition = "opacity 0.5s ease";

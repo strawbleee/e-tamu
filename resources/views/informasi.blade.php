@@ -140,7 +140,43 @@
 
     <div class="nomor-box">
         <div class="nomor-title">NOMOR ANTRIAN</div>
-        <div class="nomor">{{ session('formatNomorAntrian', 'A-001') }}</div>
+        <div class="nomor">
+            @if(session('nomorAntrian'))
+                @php
+                    $namaBidang = strtoupper(session('bidang', 'SEKRETARIAT'));
+                    
+                    switch (true) {
+                        case str_contains($namaBidang, 'SEKRETARIAT'):
+                            $prefix = 'A';
+                            break;
+                        case str_contains($namaBidang, 'PPEK'):
+                            $prefix = 'B';
+                            break;
+                        case str_contains($namaBidang, 'PPIK'):
+                            $prefix = 'C';
+                            break;
+                        case str_contains($namaBidang, 'MUTPRO'):
+                            $prefix = 'D';
+                            break;
+                        case str_contains($namaBidang, 'PENGEMBANGAN SDM'):
+                            $prefix = 'E';
+                            break;
+                        case str_contains($namaBidang, 'PENKOM'):
+                        case str_contains($namaBidang, 'UPT'):
+                            $prefix = 'F';
+                            break;
+                        default:
+                            $prefix = 'A';
+                    }
+                    
+                    $angkaMentah = preg_replace('/[^0-9]/', '', session('nomorAntrian'));
+                    $nomorFormat = $prefix . '-' . str_pad($angkaMentah, 3, '0', STR_PAD_LEFT);
+                @endphp
+                {{ $nomorFormat }}
+            @else
+                A-001
+            @endif
+        </div>
     </div>
 
     <div class="info-grid">
@@ -180,9 +216,6 @@
 </div>
 
 <script>
-    // ==========================================
-    // 1. JAM REALTIME 
-    // ==========================================
     function updateJam(){
         const sekarang = new Date();
         document.getElementById("jamRealtime").innerHTML = sekarang.toLocaleTimeString('id-ID');
@@ -190,9 +223,6 @@
     setInterval(updateJam, 1000);
     updateJam();
 
-    // ==========================================
-    // 2. COUNTDOWN TIMER
-    // ==========================================
     let detikSisa = 20; 
     const elementCountdown = document.getElementById("countdown");
 
@@ -211,22 +241,10 @@
         }
     }, 1000);
 
-    // ==========================================
-    // 3. FITUR KIOSK & KEAMANAN
-    // ==========================================
-    function fullscreen(){
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }
-    document.body.addEventListener("click", fullscreen, { once: true });
-
-    // Proteksi usil klik kanan & drag
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
 
-    // Sembunyikan Kursor Otomatis jika diam selama 3 Detik
     let cursorTimer;
     document.onmousemove = function(){
         document.body.style.cursor = "default";

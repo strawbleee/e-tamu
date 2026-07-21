@@ -243,7 +243,7 @@
     // ==========================================
     // 2. INPUT FORMATTING (AUTO UPPERCASE)
     // ==========================================
-    nomorAntrian.addEventListener("input", function() {
+     Eustace.addEventListener("input", function() {
         this.value = this.value.toUpperCase();
     });
 
@@ -260,24 +260,14 @@
         isSubmitting = true;
         btnSubmit.disabled = true;
         btnSubmit.textContent = "MEMVALIDASI...";
-        
-        // Catatan: Efek fade out bodi dihilangkan dari JavaScript demi mencegah 
-        // layar terkunci blank putih saat dialihkan kembali oleh laravel controller error session.
     });
 
     // ==========================================
-    // 4. KIOSK PROTECTION & FULLSCREEN
+    // 4. KIOSK PROTECTION (TANPA FULLSCREEN)
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
-
-    function openFullscreen(){
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }
-    document.body.addEventListener("click", openFullscreen, { once: true });
 
     // Sembunyikan Kursor Mouse otomatis dalam 3 detik
     let cursorTimer;

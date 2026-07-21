@@ -255,17 +255,11 @@
     });
 
     // ==========================================
-    // 3. KIOSK PROTECTION & FULLSCREEN
+    // 3. KIOSK PROTECTION (TANPA FULLSCREEN)
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
-
-    document.body.addEventListener("click", () => {
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }, { once: true });
 
     // Auto-hide kursor mouse dalam 3 detik
     let cursorTimer;
@@ -297,6 +291,5 @@
     });
     resetIdle();
 </script>
-
 </body>
 </html>

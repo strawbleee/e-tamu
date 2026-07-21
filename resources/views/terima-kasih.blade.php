@@ -77,6 +77,10 @@
     }
 
     document.getElementById('btnManual').addEventListener('click', redirectKeLanding);
+    
+    // ==========================================
+    // KIOSK PROTECTION (TANPA FITUR FULLSCREEN)
+    // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;

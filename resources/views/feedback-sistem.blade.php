@@ -319,18 +319,11 @@
     });
 
     // ==========================================
-    // 3. KIOSK PROTECTION & FULLSCREEN
+    // 3. KIOSK PROTECTION (TANPA FULLSCREEN)
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
-
-    function fullscreen(){
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }
-    document.body.addEventListener("click", fullscreen, { once: true });
 
     let cursor;
     document.onmousemove = function(){
@@ -353,7 +346,6 @@
             document.body.style.transition = "opacity 0.5s ease";
             document.body.style.opacity = "0";
             setTimeout(function(){
-                // DISAMAKAN: Kembali ke /landing agar seragam dengan halaman kuesioner ke-1 jika idle
                 window.location = "/landing"; 
             }, 500);
         }, 60000);

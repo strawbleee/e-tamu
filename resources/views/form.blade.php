@@ -327,18 +327,11 @@
     window.onload = () => document.getElementById("nama").focus();
 
     // ==========================================
-    // 4. KIOSK PROTECTION & AUTO-HIDE CURSOR
+    // 4. KIOSK PROTECTION & AUTO-HIDE CURSOR (TANPA FULLSCREEN)
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
-
-    function openFullscreen() {
-        if (!document.fullscreenElement) {
-            document.documentElement.requestFullscreen().catch(() => {});
-        }
-    }
-    document.body.addEventListener("click", openFullscreen, { once: true });
 
     let cursorTimer;
     document.onmousemove = function () {

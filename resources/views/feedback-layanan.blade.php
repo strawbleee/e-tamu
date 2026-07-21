@@ -17,7 +17,7 @@
         }
         html, body{
             width:100%;
-            min-height:100%;
+            height:100%;
             overflow-x:hidden;
         }
         body{
@@ -336,6 +336,7 @@
 
     saran.addEventListener("input", cekForm);
 
+    // Dynamic Form Checking
     function cekForm(){
         let totalKomponen = 5; // 4 rating bintang + 1 saran teks
         let komponenTerisi = 0;
@@ -388,18 +389,11 @@
     });
 
     // ==========================================
-    // 3. KIOSK PROTECTION & FULLSCREEN
+    // 3. KIOSK PROTECTION (TANPA FULLSCREEN)
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
     document.onselectstart = () => false;
-
-    function fullscreen(){
-        if(!document.fullscreenElement){
-            document.documentElement.requestFullscreen().catch(()=>{});
-        }
-    }
-    document.body.addEventListener("click", fullscreen, { once: true });
 
     // Sembunyikan Kursor Mouse otomatis dalam 3 detik
     let cursor;

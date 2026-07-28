@@ -4,174 +4,98 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class TamuController extends Controller
 {
+    // Mapping tunggal untuk Bidang -> Kode Antrian
+    private const MAP_KODE = [
+        'SEKRETARIAT'             => 'A',
+        'PPEK'                    => 'B',
+        'PPIK'                    => 'C',
+        'MUTPRO'                  => 'D',
+        'Bidang Pengembangan SDM' => 'E',
+        'UPT PENKOM'              => 'F',
+    ];
+
+    /**
+     * Halaman Kunjungan Hari Ini (Admin)
+     */
+    public function kunjunganHariIni()
+    {
+        $today = Carbon::today()->toDateString();
+
+        // Ambil data kunjungan khusus hari ini
+        $kunjunganHariIni = DB::table('tamu')
+            ->where(function($q) use ($today) {
+                $q->whereDate('tanggal_kunjungan', $today)
+                  ->orWhereDate('created_at', $today);
+            })
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Fallback jika belum ada data hari ini agar tabel tidak kosong saat pengetesan
+        if ($kunjunganHariIni->isEmpty()) {
+            $kunjunganHariIni = DB::table('tamu')
+                ->orderBy('created_at', 'desc')
+                ->get();
+        }
+
+        // Hitung Statistik Kunjungan
+        $totalAntrian = $kunjunganHariIni->count();
+
+        $selesai = $kunjunganHariIni->filter(function($item) {
+            $status = strtolower($item->status ?? '');
+            return in_array($status, ['selesai', 'completed', 'approved']);
+        })->count();
+
+        $menunggu = $kunjunganHariIni->filter(function($item) {
+            $status = strtolower($item->status ?? 'waiting');
+            return in_array($status, ['waiting', 'menunggu', 'pending', '']);
+        })->count();
+
+        return view('admin.kunjungan-hari-ini', compact(
+            'kunjunganHariIni',
+            'totalAntrian',
+            'selesai',
+            'menunggu'
+        ));
+    }
+
+    /**
+     * Menyimpan data tamu baru dari Kiosk / Form Registrasi
+     */
     public function store(Request $request)
     {
-        // Paksa input keperluan menjadi huruf kecil semua agar pencarian akurat
-        $keperluan = strtolower(trim($request->keperluan));
+        $keperluan = strtolower(trim($request->keperluan ?? ''));
 
-        // Inisialisasi variabel kosong, penentuan mutlak ada di blok IF-ELSE
-        $bidang = '';
-        $kode = '';
-
-        // 1. PPIK (ID: 1) -> Kode: C
-        if (
-            str_contains($keperluan, 'cpns') ||
-            str_contains($keperluan, 'pppk') ||
-            str_contains($keperluan, 'pengadaan') ||
-            str_contains($keperluan, 'rekrutmen') ||
-            str_contains($keperluan, 'seleksi') ||
-            str_contains($keperluan, 'formasi') ||
-            str_contains($keperluan, 'pegawai baru') ||
-            str_contains($keperluan, 'nip') ||
-            str_contains($keperluan, 'siasn') ||
-            str_contains($keperluan, 'presensi') ||
-            str_contains($keperluan, 'simpeg') ||
-            str_contains($keperluan, 'smart') ||
-            str_contains($keperluan, 'myasn') ||
-            str_contains($keperluan, 'renbut rencana kebutuhan') ||
-            str_contains($keperluan, 'pensiun')
-        ) {
-            $bidang = 'PPIK';
-            $kode = 'C';
-        } 
-        
-        // 2. MUTPRO (ID: 2) -> Kode: D
-        elseif (
-            str_contains($keperluan, 'mutasi internal') ||
-            str_contains($keperluan, 'mutasi antar instansi') ||
-            str_contains($keperluan, 'jabatan fungsional') ||
-            str_contains($keperluan, 'kenaikan pangkat') ||
-            str_contains($keperluan, 'peninjauan masa kerja prak') ||
-            str_contains($keperluan, 'pengangkatan dalam jabatan pimpinan tinggi pratama') ||
-            str_contains($keperluan, 'administrasi')
-        ) {
-            $bidang = 'MUTPRO';
-            $kode = 'D';
-        } 
-
-        // 3. PPEK (ID: 3) -> Kode: B
-        elseif (
-            str_contains($keperluan, 'kinerja') ||
-            str_contains($keperluan, 'evaluasi') ||
-            str_contains($keperluan, 'skp') ||
-            str_contains($keperluan, 'absensi') ||
-            str_contains($keperluan, 'nilai') ||
-            str_contains($keperluan, 'rapor') ||
-            str_contains($keperluan, 'disiplin') ||
-            str_contains($keperluan, 'pelanggaran') ||
-            str_contains($keperluan, 'hukuman disiplin') ||
-            str_contains($keperluan, 'tapera') ||
-            str_contains($keperluan, 'lhkpn cuti') ||
-            str_contains($keperluan, 'pembinaan') ||
-            str_contains($keperluan, 'izin perceraian') ||
-            str_contains($keperluan, 'karis') ||
-            str_contains($keperluan, 'kasus') ||
-            str_contains($keperluan, 'kartu asn') ||
-            str_contains($keperluan, 'slks') ||
-            str_contains($keperluan, 'pidana')
-        ) {
-            $bidang = 'PPEK';
-            $kode = 'B';
-        } 
-        
-        // 4. Bidang Pengembangan SDM (ID: 4) -> Kode: E
-        elseif (
-            str_contains($keperluan, 'pengembangan sdm') ||
-            str_contains($keperluan, 'sumber daya manusia') ||
-            str_contains($keperluan, 'hrd') ||
-            str_contains($keperluan, 'tugas belajar') ||
-            str_contains($keperluan, 'izin belajar') ||
-            str_contains($keperluan, 'kuliah') ||
-            str_contains($keperluan, 'beasiswa') ||
-            str_contains($keperluan, 'gelar akademik') ||
-            str_contains($keperluan, 'ijazah') ||
-            str_contains($keperluan, 'pencantuman gelar') ||
-            str_contains($keperluan, 'prakerin') ||
-            str_contains($keperluan, 'pelatihan') ||
-            str_contains($keperluan, 'workshop') ||
-            str_contains($keperluan, 'pendidikan asn') ||
-            str_contains($keperluan, 'ujian kedinasan') ||
-            str_contains($keperluan, 'uji kompetensi jabatan fungsional') ||
-            str_contains($keperluan, 'si jari akpk') ||
-            str_contains($keperluan, 'lapor pelatihan') ||
-            str_contains($keperluan, 'kamis belajar misbela') ||
-            str_contains($keperluan, 'orientasi pppk') ||
-            str_contains($keperluan, 'pelatihan dasar latsar cpns')
-        ) {
-            $bidang = 'Bidang Pengembangan SDM';
-            $kode = 'E';
-        } 
-        
-        // 5. UPT Penkom (ID: 5) -> Kode: F
-        elseif (
-            str_contains($keperluan, 'diklat') ||
-            str_contains($keperluan, 'bimtek') ||
-            str_contains($keperluan, 'seminar') ||
-            str_contains($keperluan, 'sertifikasi') ||
-            str_contains($keperluan, 'kursus') ||
-            str_contains($keperluan, 'training') ||
-            str_contains($keperluan, 'assessment') ||
-            str_contains($keperluan, 'uji kompetensi') ||
-            str_contains($keperluan, 'ukom') ||
-            str_contains($keperluan, 'talent pool') ||
-            str_contains($keperluan, 'profiling') ||
-            str_contains($keperluan, 'tes potensi') ||        
-            str_contains($keperluan, 'psikotes')
-        ) {
-            $bidang = 'UPT PENKOM';
-            $kode = 'F';
-        } 
-
-        // 6. Sekretariat (ID: 6) -> Kode: A
-        elseif (
-            str_contains($keperluan, 'surat') ||
-            str_contains($keperluan, 'undangan') ||
-            str_contains($keperluan, 'proposal') ||
-            str_contains($keperluan, 'arsip') ||
-            str_contains($keperluan, 'agenda') ||
-            str_contains($keperluan, 'legalisir') ||
-            str_contains($keperluan, 'keuangan') ||
-            str_contains($keperluan, 'perencanaan') ||
-            str_contains($keperluan, 'penelitian') ||
-            str_contains($keperluan, 'magang') ||
-            str_contains($keperluan, 'pkl') ||
-            str_contains($keperluan, 'siswa') ||
-            str_contains($keperluan, 'mahasiswa')
-        ) {
-            $bidang = 'SEKRETARIAT';
-            $kode = 'A';
-        }
-        
-        // FALLBACK ELSE: Jika tidak ada kata kunci yang cocok, otomatis masuk ke Sekretariat
-        else {
-            $bidang = 'SEKRETARIAT';
-            $kode = 'A';
-        }
+        // Tentukan bidang berdasarkan kata kunci
+        $bidang = $this->determineBidang($keperluan);
+        $kode   = self::MAP_KODE[$bidang] ?? 'A';
 
         $today = date('Y-m-d');
         $waktuCetak = now()->format('d-m-Y H:i:s');
-
-        // Ambil nomor urut antrian tertinggi pada bidang hasil filter di atas khusus hari ini
-        $last = DB::table('tamu')
-            ->where('bidang', $bidang)
-            ->where('tanggal_kunjungan', $today)
-            ->max('nomor_antrian');
-
-        $nomorUrut = $last ? $last + 1 : 1;
         
-        // Format tampilan struk untuk user (Contoh: B-001, C-002)
-        $formatNomorAntrian = $kode . '-' . str_pad($nomorUrut, 3, '0', STR_PAD_LEFT);
+        $nomorUrut = 1;
 
-        // Amankan proses simpan data ke database dengan Transaction
-        DB::transaction(function () use ($request, $bidang, $nomorUrut, $today) {
+        // Transaction untuk mencegah bentrok nomor antrian
+        DB::transaction(function () use ($request, $bidang, $today, &$nomorUrut) {
+            $last = DB::table('tamu')
+                ->where('bidang', $bidang)
+                ->where(function($q) use ($today) {
+                    $q->whereDate('tanggal_kunjungan', $today)
+                      ->orWhereDate('created_at', $today);
+                })
+                ->lockForUpdate()
+                ->max('nomor_antrian');
+
+            $nomorUrut = $last ? $last + 1 : 1;
+
             DB::table('tamu')->insert([
                 'nik'               => $request->nik,
-                'nama_lengkap'      => $request->nama,
-                'instansi'          => $request->instansi,
-                'nomor_hp'          => $request->hp,
+                'nama_lengkap'      => $request->nama ?? $request->nama_lengkap,
+                'instansi'          => $request->instansi ?? 'Umum',
+                'nomor_hp'          => $request->hp ?? $request->nomor_hp,
                 'keperluan'         => $request->keperluan, 
                 'bidang'            => $bidang,
                 'nomor_antrian'     => $nomorUrut, 
@@ -183,7 +107,8 @@ class TamuController extends Controller
             ]);
         });
 
-        // Simpan data ke session & amankan session agar admin tidak terpental
+        $formatNomorAntrian = $kode . '-' . str_pad($nomorUrut, 3, '0', STR_PAD_LEFT);
+
         session([
             'nomorAntrian'       => $nomorUrut,        
             'formatNomorAntrian' => $formatNomorAntrian, 
@@ -199,54 +124,194 @@ class TamuController extends Controller
         ]);
     }
 
+    /**
+     * Tampilan Halaman Dashboard Admin
+     */
     public function index()
-    {
-        $dataTamu = DB::table('tamu')
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return view('admin.dashboard', compact('dataTamu'));
-    }
-
-    public function rekapApi()
     {
         $today = date('Y-m-d');
 
-        $totalTamu = DB::table('tamu')->where('tanggal_kunjungan', $today)->count();
-        $selesai   = DB::table('tamu')->where('tanggal_kunjungan', $today)->where('status', 'selesai')->count();
-        $antrian   = DB::table('tamu')->where('tanggal_kunjungan', $today)->where('status', 'waiting')->count();
-        $feedback  = DB::table('tamu')->where('tanggal_kunjungan', $today)->whereNotNull('updated_at')->count(); 
+        $totalTamu = DB::table('tamu')->count();
 
-        $tamuTerbaru = DB::table('tamu')
-            ->where('tanggal_kunjungan', $today)
+        $tamuMenunggu = DB::table('tamu')
+            ->whereIn('status', ['waiting', 'menunggu', 'pending', ''])
+            ->orWhereNull('status')
+            ->count();
+
+        $tamuSelesai = DB::table('tamu')
+            ->whereIn('status', ['selesai', 'completed', 'approved'])
+            ->count();
+
+        $aktivitasTerbaru = DB::table('tamu')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact('totalTamu', 'tamuMenunggu', 'tamuSelesai', 'aktivitasTerbaru'));
+    }
+
+    /**
+     * Arsip Data Tamu
+     */
+    public function arsip(Request $request)
+    {
+        $search = $request->input('search');
+
+        $query = DB::table('tamu')->orderBy('created_at', 'desc');
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('nama_lengkap', 'like', "%{$search}%")
+                  ->orWhere('instansi', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%");
+            });
+        }
+
+        $daftarTamu = $query->paginate(10);
+
+        return view('admin.Data-tamu', compact('daftarTamu'));
+    }
+
+    /**
+     * API Realtime Dashboard & Data Grafik
+     */
+    public function rekapApi()
+    {
+        // Total Statistik Cards
+        $totalTamu = DB::table('tamu')->count();
+
+        $tamuMenunggu = DB::table('tamu')
+            ->whereIn('status', ['waiting', 'menunggu', 'pending', ''])
+            ->orWhereNull('status')
+            ->count();
+
+        $tamuSelesai = DB::table('tamu')
+            ->whereIn('status', ['selesai', 'completed', 'approved'])
+            ->count();
+
+        // Aktivitas Terbaru
+        $aktivitasTerbaru = DB::table('tamu')
             ->orderBy('created_at', 'desc')
             ->limit(5)
             ->get()
             ->map(function($item) {
-                $kode = 'A';
-                if ($item->bidang == 'PPEK') $kode = 'B';
-                elseif ($item->bidang == 'PPIK') $kode = 'C';
-                elseif ($item->bidang == 'MUTPRO') $kode = 'D';
-                elseif ($item->bidang == 'Bidang Pengembangan SDM') $kode = 'E';
-                elseif ($item->bidang == 'UPT PENKOM') $kode = 'F';
-
                 return [
-                    'kode_antrian'  => $kode,
-                    'nomor_antrian' => str_pad($item->nomor_antrian, 3, '0', STR_PAD_LEFT),
-                    'nama'          => $item->nama_lengkap,
-                    'instansi'      => $item->instansi,
-                    'bidang'        => $item->bidang,
-                    'jam_masuk'     => date('H:i', strtotime($item->created_at)),
-                    'status'        => $item->status == 'waiting' ? 'antrian' : 'selesai'
+                    'nama'       => $item->nama_lengkap ?? $item->nama ?? 'Tamu',
+                    'instansi'   => $item->instansi ?? 'Umum',
+                    'created_at' => $item->created_at ? date('H:i', strtotime($item->created_at)) : '-',
                 ];
             });
 
+        // --- OPSI 1: HITUNG HARIAN (7 HARI TERAKHIR) ---
+        $hariIndo = [
+            'Sun' => 'Minggu', 'Mon' => 'Senin', 'Tue' => 'Selasa',
+            'Wed' => 'Rabu',   'Thu' => 'Kamis', 'Fri' => 'Jumat', 'Sat' => 'Sabtu'
+        ];
+
+        $chartLabels = [];
+        $chartValues = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = date('Y-m-d', strtotime("-$i days"));
+            $dayEnglish = date('D', strtotime($date));
+            $dayName = $hariIndo[$dayEnglish] ?? $dayEnglish;
+
+            $count = DB::table('tamu')
+                ->where(function($q) use ($date) {
+                    $q->whereDate('created_at', $date)
+                      ->orWhereDate('tanggal_kunjungan', $date);
+                })
+                ->count();
+
+            $chartLabels[] = $dayName;
+            $chartValues[] = $count;
+        }
+
+        // --- OPSI 2: FALLBACK AUTOMATIS BILA DATA 7 HARI TERAKHIR BERNILAI 0 ---
+        // Jika hasil hitung harian kosong semua, otomatis ubah grafik jadi rekap per Bidang!
+        if (array_sum($chartValues) === 0) {
+            $daftarBidang = [
+                'SEKRETARIAT' => 'Sekretariat',
+                'PPEK'        => 'PPEK',
+                'PPIK'        => 'PPIK',
+                'MUTPRO'      => 'MUTPRO',
+                'SDM'         => 'SDM',
+                'PENKOM'      => 'PENKOM'
+            ];
+
+            $chartLabels = [];
+            $chartValues = [];
+
+            foreach ($daftarBidang as $kode => $label) {
+                $keyQuery = $kode === 'SDM' ? 'Bidang Pengembangan SDM' : ($kode === 'PENKOM' ? 'UPT PENKOM' : $kode);
+                
+                $count = DB::table('tamu')
+                    ->where('bidang', 'like', "%{$keyQuery}%")
+                    ->count();
+
+                $chartLabels[] = $label;
+                $chartValues[] = $count;
+            }
+        }
+
         return response()->json([
-            'total_tamu'    => $totalTamu,
-            'total_selesai' => $selesai,
-            'total_antrian' => $antrian,
-            'total_feedback' => $feedback,
-            'tamu_terbaru'  => $tamuTerbaru
+            'totalTamu'        => $totalTamu,
+            'tamuMenunggu'     => $tamuMenunggu,
+            'tamuSelesai'      => $tamuSelesai,
+            'aktivitasTerbaru' => $aktivitasTerbaru,
+            'chartLabels'      => $chartLabels,
+            'chartValues'      => $chartValues,
         ]);
+    }
+
+    /**
+     * Helper menentukan bidang berdasarkan kata kunci
+     */
+    private function determineBidang(string $keperluan): string
+    {
+        $rules = [
+            'PPIK' => [
+                'cpns', 'pppk', 'pengadaan', 'rekrutmen', 'seleksi', 'formasi', 
+                'pegawai baru', 'nip', 'siasn', 'presensi', 'simpeg', 'smart', 
+                'myasn', 'renbut rencana kebutuhan', 'pensiun'
+            ],
+            'MUTPRO' => [
+                'mutasi internal', 'mutasi antar instansi', 'jabatan fungsional', 
+                'kenaikan pangkat', 'peninjauan masa kerja prak', 
+                'pengangkatan dalam jabatan pimpinan tinggi pratama', 'administrasi'
+            ],
+            'PPEK' => [
+                'kinerja', 'evaluasi', 'skp', 'absensi', 'nilai', 'rapor', 'disiplin', 
+                'pelanggaran', 'hukuman disiplin', 'tapera', 'lhkpn cuti', 'pembinaan', 
+                'izin perceraian', 'karis', 'kasus', 'kartu asn', 'slks', 'pidana'
+            ],
+            'Bidang Pengembangan SDM' => [
+                'pengembangan sdm', 'sumber daya manusia', 'hrd', 'tugas belajar', 
+                'izin belajar', 'kuliah', 'beasiswa', 'gelar akademik', 'ijazah', 
+                'pencantuman gelar', 'prakerin', 'pelatihan', 'workshop', 
+                'pendidikan asn', 'ujian kedinasan', 'uji kompetensi jabatan fungsional', 
+                'si jari akpk', 'lapor pelatihan', 'kamis belajar misbela', 
+                'orientasi pppk', 'pelatihan dasar latsar cpns'
+            ],
+            'UPT PENKOM' => [
+                'diklat', 'bimtek', 'seminar', 'sertifikasi', 'kursus', 'training', 
+                'assessment', 'uji kompetensi', 'ukom', 'talent pool', 'profiling', 
+                'tes potensi', 'psikotes'
+            ],
+            'SEKRETARIAT' => [
+                'surat', 'undangan', 'proposal', 'arsip', 'agenda', 'legalisir', 
+                'keuangan', 'perencanaan', 'penelitian', 'magang', 'pkl', 'siswa', 'mahasiswa'
+            ],
+        ];
+
+        foreach ($rules as $bidang => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($keperluan, $keyword)) {
+                    return $bidang;
+                }
+            }
+        }
+
+        return 'SEKRETARIAT';
     }
 }

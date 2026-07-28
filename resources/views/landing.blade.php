@@ -12,7 +12,7 @@
             margin:0;
             padding:0;
             box-sizing:border-box;
-            font-family:'Segoe UI',sans-serif;
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             user-select:none;
         }
         html, body{
@@ -21,115 +21,158 @@
             overflow:hidden;
         }
         body{
-            background: linear-gradient(135deg, rgba(10,70,150,.80), rgba(30,136,229,.55)), url('{{ asset("images/gedung-tegal.png") }}');
+            background: linear-gradient(135deg, rgba(10,70,150,.82), rgba(30,136,229,.58)), url('{{ asset("images/gedung-tegal.png") }}');
             background-size:cover;
             background-position:center;
             display:flex;
             justify-content:center;
             align-items:center;
             animation:fadeIn .6s ease-out;
-            transition: opacity 0.5s ease; /* Untuk transisi halus saat pindah halaman */
+            transition: opacity 0.5s ease;
+            position: relative;
         }
+
+        /* --- STYLE TOMBOL ADMIN POJOK KANAN ATAS (DI-UPGRADE PROPORSI JUMBO) --- */
+        .btn-admin-top {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: white;
+            padding: 18px 36px;            /* Ukuran tombol tebal & besar */
+            border-radius: 50px;           /* Melengkung sempurna */
+            font-size: 26px;               /* Font tulisan diperbesar mencolok */
+            font-weight: 800;              /* Ketebalan ekstra bold */
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-admin-top i {
+            font-size: 28px;               /* Ikon perisai berukuran besar */
+        }
+        .btn-admin-top:hover {
+            background: rgba(255, 255, 255, 0.95);
+            color: #1565C0;
+            transform: translateY(-4px) scale(1.03); /* Animasi pop-up visual */
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+        }
+
+        /* --- CONTAINER DAN ELEMEN UTAMA --- */
         .container{
-            width:95%;
-            max-width:1200px;
+            width:98%;
+            max-width:1800px;
             text-align:center;
-            padding: 20px 0;
+            padding: 10px 0;
         }
         .logo{
-            width:120px;
-            margin-bottom:15px;
+            width:140px;
+            margin-bottom:10px;
             pointer-events:none;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.25));
         }
         .title{
             color:white;
-            font-size:52px;
+            font-size:62px;
             font-weight:900;
             letter-spacing:2px;
-            text-shadow: 0 6px 15px rgba(0,0,0,.3);
+            text-shadow: 0 6px 18px rgba(0,0,0,.35);
         }
         .subtitle{
             color:white;
-            font-size:20px;
+            font-size:22px;
             margin-top:8px;
             opacity:.95;
             line-height: 1.4;
-        }
-        .datetime{
-            margin-top:30px;
-            color:white;
-            background: rgba(0, 0, 0, 0.15);
-            display: inline-block;
-            padding: 12px 35px;
-            border-radius: 50px;
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        #jam{
-            font-size:42px;
-            font-weight:800;
-            letter-spacing: 1px;
-            color: #FFF176; /* Jam diberi warna aksen emas/kuning agar menonjol */
-        }
-        #tanggal{
-            font-size:16px;
-            margin-top:2px;
-            opacity: 0.9;
             font-weight: 500;
         }
+        .datetime{
+            margin-top:20px;
+            color:white;
+            background: rgba(0, 0, 0, 0.2);
+            display: inline-block;
+            padding: 12px 45px;
+            border-radius: 50px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        #jam{
+            font-size:50px;
+            font-weight:800;
+            letter-spacing: 1.5px;
+            color: #FFF176;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        #tanggal{
+            font-size:18px;
+            margin-top:2px;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        /* --- MENU DAN KARTU OPSI (SANGAT BESAR) --- */
         .menu{
-            margin-top:45px;
+            margin-top:35px;
             display:flex;
             justify-content:center;
-            gap:40px;
+            gap:50px;
             flex-wrap:wrap;
         }
         .card{
-            width:450px;
-            background:rgba(255,255,255,.16);
-            backdrop-filter:blur(20px);
-            border-radius:30px;
-            border:1px solid rgba(255,255,255,.3);
-            padding:40px 35px;
-            box-shadow: 0 20px 45px rgba(0,0,0,.15);
+            width:750px;          
+            min-height:520px;     
+            background:rgba(255,255,255,.18);
+            backdrop-filter:blur(22px);
+            -webkit-backdrop-filter:blur(22px);
+            border-radius:45px;
+            border:1px solid rgba(255,255,255,.35);
+            padding:55px 50px;
+            box-shadow: 0 30px 60px rgba(0,0,0,.25);
             transition:.35s cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
         }
         .card:hover{
-            transform: translateY(-10px) scale(1.02);
-            box-shadow: 0 25px 55px rgba(0,0,0,.25);
-            background:rgba(255,255,255,.22);
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 40px 80px rgba(0,0,0,.35);
+            background:rgba(255,255,255,.24);
         }
         .icon{
-            font-size:65px;
-            color: #FFF176; /* Warna ikon diselaraskan */
+            font-size:110px;      
+            color: #FFF176;
             margin-bottom:20px;
-            text-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            text-shadow: 0 6px 15px rgba(0,0,0,0.2);
         }
         .card h2{
             color:white;
-            font-size:32px;
-            margin-bottom:15px;
-            font-weight: 700;
+            font-size:52px;       
+            margin-bottom:20px;
+            font-weight: 800;
         }
         .card p{
             color:white;
-            line-height:1.7;
-            margin-bottom:30px;
-            font-size:17px;
+            line-height:1.6;
+            margin-bottom:35px;
+            font-size:26px;       
             opacity: 0.95;
         }
+
+        /* TOMBOL AKSI UTAMA */
         .btn{
             display:block;
             text-decoration:none;
-            padding:18px;
-            border-radius:50px;
-            font-size:20px;
-            font-weight:bold;
+            padding:28px;         
+            border-radius:60px;
+            font-size:32px;       
+            font-weight:900;
+            letter-spacing:1.5px;
             transition:.3s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            text-transform: uppercase;
         }
         .btn-blue{
             background:white;
@@ -137,7 +180,8 @@
         }
         .btn-blue:hover{
             background:#E3F2FD;
-            transform: scale(1.02);
+            transform: scale(1.03);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
         }
         .btn-green{
             background:#43A047;
@@ -145,36 +189,45 @@
         }
         .btn-green:hover{
             background:#2E7D32;
-            transform: scale(1.02);
+            transform: scale(1.03);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
         }
         .footer{
-            margin-top:55px;
+            margin-top:35px;
             color:white;
-            opacity:.75;
-            font-size: 15px;
+            opacity:.85;
+            font-size: 18px;
             letter-spacing: 0.5px;
+            font-weight: 500;
         }
 
         @keyframes fadeIn{
-            from{ opacity:0; transform: translateY(10px); }
+            from{ opacity:0; transform: translateY(15px); }
             to{ opacity:1; transform: translateY(0); }
         }
 
-        @media(max-width:1000px){
-            .menu{ flex-direction:column; align-items:center; gap:25px; }
-            .card{ width:100%; max-width:480px; padding: 30px; }
-            .title{ font-size:36px; }
-            .subtitle{ font-size: 16px; }
+        @media(max-width:1500px){
+            .card{ width:620px; min-height:480px; padding: 40px; }
+            .card h2{ font-size:42px; }
+            .card p{ font-size:22px; }
+            .btn { font-size: 26px; padding: 22px; }
         }
     </style>
 </head>
 <body>
 
+<!-- TOMBOL MASUK ADMIN DI POJOK KANAN ATAS -->
+<div style="position: absolute; top: 35px; right: 35px; z-index: 9999;">
+    <a href="/login-admin" class="btn-admin-top">
+        <i class="fa-solid fa-user-shield"></i> Masuk Admin
+    </a>
+</div>
+
 <div class="container">
     <img src="{{ asset('images/logo.png') }}" class="logo" alt="Logo">
     <h1 class="title">E-TAMU DIGITAL</h1>
     <p class="subtitle">
-        Badan Kepegawaian dan Pengembangan Sumber Daya Manusia<br>Kabupaten Tegal
+        Badan Kepegawaian dan Pengembangan Sumber Daya Manusia Kabupaten Tegal
     </p>
 
     <div class="datetime">
@@ -217,18 +270,15 @@
 
 <script>
     // ==========================================
-    // 1. DIGITAL CLOCK (FORMAT FORMAT INDONESIA STABIL)
+    // 1. DIGITAL CLOCK
     // ==========================================
     function updateClock(){
         const now = new Date();
-        
-        // Format waktu manual agar teks tidak bergeser/flicker di beberapa browser
         const jam = String(now.getHours()).padStart(2, '0');
         const menit = String(now.getMinutes()).padStart(2, '0');
         const detik = String(now.getSeconds()).padStart(2, '0');
         document.getElementById("jam").textContent = `${jam}:${menit}:${detik}`;
 
-        // Format tanggal bawaan
         document.getElementById("tanggal").textContent = now.toLocaleDateString('id-ID', {
             weekday: 'long',
             day: 'numeric',
@@ -242,7 +292,7 @@
     // ==========================================
     // 2. SMOOTH TRANSITION FADE-OUT VIA LINK
     // ==========================================
-    document.querySelectorAll(".btn").forEach(link => {
+    document.querySelectorAll(".btn, .btn-admin-top").forEach(link => {
         link.addEventListener("click", function(e){
             e.preventDefault();
             const tujuan = this.href;
@@ -250,12 +300,12 @@
             document.body.style.opacity = "0";
             setTimeout(() => {
                 window.location = tujuan;
-            }, 500); // 500ms selaras dengan transisi CSS bodi
+            }, 500);
         });
     });
 
     // ==========================================
-    // 3. KIOSK PROTECTION (TANPA FULLSCREEN)
+    // 3. KIOSK PROTECTION
     // ==========================================
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
@@ -278,7 +328,6 @@
     function resetIdle(){
         clearTimeout(idleTimer);
         idleTimer = setTimeout(() => {
-            // Animasi memudar sebelum memuat ulang halaman utama
             document.body.style.opacity = "0";
             setTimeout(() => {
                 location.reload();

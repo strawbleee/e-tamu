@@ -13,11 +13,10 @@
             padding:0;
             box-sizing:border-box;
             font-family:'Segoe UI',sans-serif;
-            user-select:none;
         }
         html, body{
             width:100%;
-            min-height:100%;
+            min-height:100vh;
             overflow-x:hidden;
         }
         body{
@@ -28,84 +27,105 @@
             justify-content:center;
             align-items:center;
             animation:fade .5s ease-out;
+            padding: 30px 0;
+            user-select: none;
         }
+        
+        /* Izinkan seleksi & mengetik khusus pada elemen form agar input lancar */
+        input, textarea, label {
+            user-select: auto !important;
+        }
+
         .container{
-            width:95%;
-            max-width:700px;
-            background:rgba(255,255,255,.18);
-            backdrop-filter:blur(18px);
-            border-radius:30px;
-            padding:40px;
-            border:1px solid rgba(255,255,255,.25);
-            box-shadow:0 15px 40px rgba(0,0,0,.25);
-            margin:30px auto;
+            width:92%;
+            max-width:1100px;
+            background:rgba(255,255,255,.22);
+            backdrop-filter:blur(22px);
+            -webkit-backdrop-filter:blur(22px);
+            border-radius:40px;
+            padding:55px 70px;
+            border:2px solid rgba(255,255,255,.35);
+            box-shadow:0 25px 60px rgba(0,0,0,.35);
+            margin: auto;
         }
+        
         .logo{
-            width:80px;
+            width:120px;
             display:block;
-            margin:0 auto 15px;
+            margin:0 auto 20px;
         }
+        
         h1{
             text-align:center;
             color:white;
-            font-size:36px;
-            font-weight:bold;
-            margin-bottom:10px;
-            text-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            font-size:52px;
+            font-weight:800;
+            margin-bottom:12px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            letter-spacing: 1px;
         }
         .subtitle{
             text-align:center;
             color:white;
-            opacity:.9;
-            margin-bottom:35px;
+            opacity:.95;
+            font-size:24px;
+            margin-bottom:45px;
+            font-weight: 500;
         }
+        
         .field{
-            margin-bottom:22px;
+            margin-bottom:32px;
         }
         .field label{
             display:block;
-            margin-bottom:8px;
+            margin-bottom:14px;
             color:white;
-            font-weight:bold;
-            font-size:17px;
+            font-weight:700;
+            font-size:24px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
         .field label i {
-            margin-right:6px;
+            margin-right:10px;
             color: #FFF176;
+            font-size:26px;
         }
+        
         .input-group{
             display:flex;
             align-items:center;
             background:white;
-            border-radius:15px;
-            padding:0 18px;
+            border-radius:24px;
+            padding:0 28px;
             transition:.35s;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
         }
         .input-group:focus-within{
-            box-shadow:0 0 18px rgba(30,136,229,.55);
+            box-shadow:0 0 25px rgba(255,255,255,.9);
             transform:scale(1.01);
         }
         .input-group i{
-            font-size:20px;
+            font-size:30px;
             color:#1565C0;
         }
         .input-group input{
             width:100%;
-            padding:18px 12px;
+            padding:26px 18px;
             border:none;
             outline:none;
-            font-size:17px;
+            font-size:26px;
+            font-weight: 600;
             background:transparent;
-            color: #333;
+            color: #222;
         }
+        
         .progress{
             width:100%;
-            height:10px;
-            background:rgba(255,255,255,.25);
+            height:16px;
+            background:rgba(255,255,255,.3);
             border-radius:50px;
             overflow:hidden;
-            margin: 25px 0;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+            margin: 35px 0;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.15);
         }
         .progress-bar{
             width:0%;
@@ -114,52 +134,43 @@
             border-radius:50px;
             transition:.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
+        
         button{
             width:100%;
-            padding:18px;
+            padding:26px;
             border:none;
             border-radius:50px;
             background:#0D47A1;
             color:white;
-            font-size:22px;
+            font-size:32px;
             font-weight:bold;
             cursor:pointer;
             transition:.3s;
             position:relative;
             overflow:hidden;
-            box-shadow: 0 5px 15px rgba(13,71,161,.4);
+            box-shadow: 0 8px 25px rgba(13,71,161,.5);
+            letter-spacing: 1px;
         }
         button:hover{
             background:#1565C0;
             transform:scale(1.01);
         }
-        button::after{
-            content:'';
-            position:absolute;
-            top:0;
-            left:-120%;
-            width:100%;
-            height:100%;
-            background:linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
-            transition:.8s;
-        }
-        button:hover::after{
-            left:120%;
-        }
+        
         .loading{
             display:none;
             text-align:center;
-            margin-top:10px;
+            margin-top:15px;
             color:white;
-            font-size:18px;
+            font-size:26px;
+            font-weight: 600;
             letter-spacing: 1px;
         }
         .spinner{
-            width:40px;
-            height:40px;
-            margin:0 auto 12px;
-            border:4px solid rgba(255,255,255,.3);
-            border-top:4px solid #FFF176;
+            width:55px;
+            height:55px;
+            margin:0 auto 16px;
+            border:6px solid rgba(255,255,255,.3);
+            border-top:6px solid #FFF176;
             border-radius:50%;
             animation:spin .8s linear infinite;
         }
@@ -170,11 +181,14 @@
             from{ opacity:0; }
             to{ opacity:1; }
         }
-        @media (max-width:640px){
-            .container{ padding:24px; border-radius:20px; }
-            h1{ font-size:28px; }
-            .field label{ font-size:15px; }
-            .input-group input, button{ font-size:16px; }
+        
+        @media (max-width:768px){
+            .container{ padding:35px 30px; border-radius:30px; }
+            h1{ font-size:36px; }
+            .subtitle{ font-size:18px; }
+            .field label{ font-size:18px; }
+            .input-group input{ font-size:18px; padding:18px 12px; }
+            button{ font-size:22px; padding:18px; }
         }
     </style>
 </head>
@@ -205,10 +219,10 @@
         </div>
 
         <div class="field">
-            <label for="nik"><i class="fa-solid fa-id-card"></i> NIK</label>
+            <label for="nik"><i class="fa-solid fa-id-card"></i> NIK (Opsional)</label>
             <div class="input-group">
                 <i class="fa-solid fa-id-card"></i>
-                <input type="text" name="nik" id="nik" maxlength="16" inputmode="numeric" placeholder="16 Digit NIK" required autocomplete="off">
+                <input type="text" name="nik" id="nik" maxlength="16" inputmode="numeric" placeholder="16 Digit NIK (Boleh dikosongkan)" autocomplete="off">
             </div>
         </div>
 
@@ -248,9 +262,7 @@
     const btnSubmit = document.getElementById("btnSubmit");
     const loadingDiv = document.getElementById("loading");
 
-    // ==========================================
     // 1. PROGRESS BAR REALTIME
-    // ==========================================
     function updateProgress() {
         let total = inputs.length;
         let filled = 0;
@@ -266,9 +278,7 @@
         input.addEventListener("input", updateProgress);
     });
 
-    // ==========================================
     // 2. VALIDASI & FORMAT INPUT
-    // ==========================================
     document.getElementById("nama").addEventListener("input", function () {
         this.value = this.value.replace(/\b\w/g, c => c.toUpperCase());
     });
@@ -287,51 +297,38 @@
                 if (index < inputs.length - 1) {
                     inputs[index + 1].focus();
                 } else {
-                    // Memicu klik tombol submit secara terprogram agar melewati fungsi transisi kustom kita
-                    btnSubmit.click(); 
+                    formTamu.requestSubmit(); 
                 }
             }
         });
     });
 
-    // ==========================================
-    // 3. SUBMIT FORM & TRANSISI FADE OUT
-    // ==========================================
-    let isSubmitting = false; // Mencegah double submit jika user mengetuk layar berkali-kali
+    // 3. SUBMIT FORM & TRANSISI FADE OUT (Aman & Sinkron ke DB)
+    let isSubmitting = false;
 
     formTamu.addEventListener("submit", function (e) {
-        e.preventDefault(); // Tahan proses kirim asli untuk menjalankan efek visual
-
         if (isSubmitting) return;
 
-        if (document.getElementById("nik").value.length !== 16) {
-            alert("NIK harus tepat 16 digit!");
+        // Validasi opsional NIK: Hanya cegah jika diisi TAPI kurang dari 16 digit
+        const nikVal = document.getElementById("nik").value.trim();
+        if (nikVal !== "" && nikVal.length !== 16) {
+            e.preventDefault();
+            alert("Jika NIK diisi, harus persis 16 digit angka!");
             return;
         }
 
         isSubmitting = true;
-
-        // Visual feedback
         btnSubmit.style.display = "none";
         loadingDiv.style.display = "block";
 
-        setTimeout(() => {
-            document.body.style.transition = "opacity 0.5s ease";
-            document.body.style.opacity = "0";
-            setTimeout(() => {
-                formTamu.submit(); // Kirim data riil ke backend Laravel
-            }, 500);
-        }, 1000);
+        // Biarkan form terkirim secara native
     });
 
     window.onload = () => document.getElementById("nama").focus();
 
-    // ==========================================
-    // 4. KIOSK PROTECTION & AUTO-HIDE CURSOR (TANPA FULLSCREEN)
-    // ==========================================
+    // 4. KIOSK PROTECTION & AUTO-HIDE CURSOR
     document.addEventListener("contextmenu", e => e.preventDefault());
     document.addEventListener("dragstart", e => e.preventDefault());
-    document.onselectstart = () => false;
 
     let cursorTimer;
     document.onmousemove = function () {
@@ -342,13 +339,10 @@
         }, 3000);
     };
 
-    // ==========================================
     // 5. IDLE TIMEOUT (60 DETIK BALIK KE LANDING)
-    // ==========================================
     let idleTimer;
     function resetIdle() {
         clearTimeout(idleTimer);
-        // Jangan reset halaman jika form sedang dalam proses submit data
         if (isSubmitting) return; 
 
         idleTimer = setTimeout(() => {

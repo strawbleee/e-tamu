@@ -4,10 +4,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\TamuController;
+use App\Http\Controllers\Admin\LaporanController;
+use App\Http\Controllers\Admin\StatistikController;
+use App\Http\Controllers\Admin\JadwalTamuController;
+use App\Http\Controllers\Admin\PengaturanController;
 
 /*
 |--------------------------------------------------------------------------
-| Halaman Utama & Form Registrasi
+| Halaman Utama & Form Registrasi (Front-end / Kiosk)
 |--------------------------------------------------------------------------
 */
 Route::get('/', function () {
@@ -22,7 +26,7 @@ Route::get('/form', function () {
     return view('form');
 });
 
-Route::post('/cetak-struk', [TamuController::class, 'store']);
+Route::post('/cetak-struk', [TamuController::class, 'store'])->name('tamu.store');
 
 Route::get('/cetak-struk', function () {
     return redirect('/landing');
@@ -47,19 +51,15 @@ Route::get('/feedback', function () {
 });
 
 Route::post('/feedback/cek', function (Request $request) {
-    $nomorRaw = strtoupper(trim($request->nomor_antrian)); // Misal user input "B-002" atau "B-2"
+    $nomorRaw = strtoupper(trim($request->nomor_antrian)); 
 
     if (empty($nomorRaw)) {
         return back()->with('error', 'Nomor antrian wajib diisi.');
     }
 
-    // 1. Ambil huruf kodenya saja (A, B, C, D, E, F)
     $kodeHuruf = preg_replace('/[^A-F]/', '', $nomorRaw);
-
-    // 2. Ekstrak angka murninya saja dan PAKSA KE INTEGER
     $nomorAngka = (int) preg_replace('/\D/', '', $nomorRaw);
 
-    // Pemetaan kode huruf ke nama bidang yang sesuai dengan database
     $petaBidang = [
         'A' => 'SEKRETARIAT',
         'B' => 'PPEK',
@@ -75,11 +75,13 @@ Route::post('/feedback/cek', function (Request $request) {
         return back()->with('error', 'Format nomor antrian tidak valid. Gunakan format seperti contoh (A-001, B-010).');
     }
 
-    // Cek keberadaan nomor berdasarkan Angka murni DAN nama Bidang khusus HARI INI
     $valid = DB::table('tamu')
         ->where('nomor_antrian', $nomorAngka)
         ->where('bidang', $bidang)
-        ->where('tanggal_kunjungan', date('Y-m-d'))
+        ->where(function($q) {
+            $q->whereDate('tanggal_kunjungan', date('Y-m-d'))
+              ->orWhereDate('created_at', date('Y-m-d'));
+        })
         ->first();
 
     if (!$valid) {
@@ -90,7 +92,6 @@ Route::post('/feedback/cek', function (Request $request) {
         return back()->with('error', 'Nomor antrian ini sudah pernah mengisi kuesioner.');
     }
 
-    // Simpan data ke session menggunakan ID unik tamu agar update kuesioner super akurat
     session([
         'idTamu' => $valid->id,
         'nomorAntrian' => $nomorAngka
@@ -101,7 +102,7 @@ Route::post('/feedback/cek', function (Request $request) {
 
 /*
 |--------------------------------------------------------------------------
-| KUESIONER TAHAP 1: FEEDBACK LAYANAN
+| KUESIONER TAHAP 1 & 2
 |--------------------------------------------------------------------------
 */
 Route::get('/feedback-layanan', function () {
@@ -129,11 +130,6 @@ Route::post('/feedback-layanan', function (Request $request) {
     return redirect('/feedback-sistem'); 
 });
 
-/*
-|--------------------------------------------------------------------------
-| KUESIONER TAHAP 2: FEEDBACK SISTEM (SELESAI)
-|--------------------------------------------------------------------------
-*/
 Route::get('/feedback-sistem', function () {
     return view('feedback-sistem');
 });
@@ -161,38 +157,90 @@ Route::post('/feedback-sistem', function (Request $request) {
     return redirect('/terima-kasih'); 
 });
 
-/*
-|--------------------------------------------------------------------------
-| Halaman Terima Kasih
-|--------------------------------------------------------------------------
-*/
 Route::get('/terima-kasih', function () {
     return view('terima-kasih');
 });
 
 /*
 |--------------------------------------------------------------------------
-| Halaman Panel Admin & Dashboard Utama (BAGIAN BARU & SUDAH DISINKRONKAN)
+| Halaman Panel Admin & Dashboard (Autentikasi & Proteksi)
 |--------------------------------------------------------------------------
 */
-Route::prefix('admin')->name('admin.')->group(function () {
-    // Jalur Utama Dashboard Admin
-    Route::get('/dashboard', [TamuController::class, 'index'])->name('dashboard');
-    
-    // Jalur Menu Navigasi Sidebar
-    Route::get('/tamu', [TamuController::class, 'index'])->name('tamu.index');
-    Route::get('/kunjungan-hari-ini', [TamuController::class, 'index'])->name('kunjungan.hari-ini');
-    Route::get('/jadwal', [TamuController::class, 'index'])->name('jadwal.index');
-    Route::get('/laporan', [TamuController::class, 'index'])->name('laporan.index');
-    Route::get('/statistik', [TamuController::class, 'index'])->name('statistik');
-    Route::get('/pengaturan', [TamuController::class, 'index'])->name('pengaturan');
+
+Route::match(['get', 'post'], '/login', function () {
+    return redirect()->route('login');
 });
 
-// Endpoint internal API yang dipanggil oleh fetch() JavaScript di halaman dashboard admin
-Route::get('/api/v1/admin/rekap', [TamuController::class, 'rekapApi']);
+Route::get('/login-admin', function () {
+    $angka1 = rand(1, 10);
+    $angka2 = rand(1, 10);
+    
+    session(['captcha_hasil' => $angka1 + $angka2]);
 
-// Proses Logout
-Route::post('/logout', function () { 
+    return view('admin.login', [
+        'captcha_teks' => "$angka1 + $angka2 = ?"
+    ]);
+})->name('login');
+
+Route::post('/login-admin', function (Request $request) {
+    $request->validate([
+        'captcha' => 'required|numeric',
+    ], [
+        'captcha.required' => 'Captcha wajib diisi untuk keamanan.',
+        'captcha.numeric'  => 'Input captcha harus berupa angka.',
+    ]);
+
+    if ((int)$request->input('captcha') !== session('captcha_hasil')) {
+        return back()->withErrors(['captchaError' => 'Jawaban Captcha salah, silahkan coba lagi.'])->withInput();
+    }
+
+    session()->forget('captcha_hasil');
+
+    $credentials = $request->only('username', 'password');
+
+    if (auth()->attempt($credentials)) {
+        $request->session()->regenerate();
+        return redirect()->route('admin.dashboard');
+    }
+
+    return back()->withErrors([
+        'username' => 'Username atau password yang dimasukkan salah.',
+    ])->withInput();
+})->name('login.proses');
+
+// Grup Panel Admin (Dilindungi Middleware Auth)
+Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
+    
+    Route::get('/dashboard', [TamuController::class, 'index'])->name('dashboard');
+    Route::get('/arsip', [TamuController::class, 'arsip'])->name('arsip');
+    Route::get('/data-tamu', [TamuController::class, 'arsip'])->name('data-tamu');
+
+    Route::get('/kunjungan-hari-ini', [TamuController::class, 'kunjunganHariIni'])->name('kunjungan-hari-ini');
+
+    Route::get('/api/realtime-dashboard', [TamuController::class, 'rekapApi'])->name('api.realtime');
+
+    // Route Jadwal Tamu (Terhubung ke JadwalTamuController)
+    Route::get('/jadwal-tamu', [JadwalTamuController::class, 'index'])->name('jadwal');
+    Route::post('/jadwal-tamu/store', [JadwalTamuController::class, 'store'])->name('jadwal.store');
+    
+    Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+    Route::get('/laporan-print', [LaporanController::class, 'print'])->name('laporan.print');
+    Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
+    Route::get('/laporan/export-pdf', [LaporanController::class, 'exportPdf'])->name('laporan.export-pdf');
+
+    // Route Pengaturan Manajemen Akun (Terhubung ke PengaturanController)
+    Route::get('/pengaturan', [PengaturanController::class, 'index'])->name('pengaturan');
+    Route::post('/pengaturan/store', [PengaturanController::class, 'store'])->name('pengaturan.store');
+    Route::delete('/pengaturan/hapus/{id}', [PengaturanController::class, 'destroy'])->name('pengaturan.destroy');
+    
+    // Statistik Kunjungan (Terhubung ke StatistikController)
+    Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik');
+});
+
+// Logout
+Route::post('/logout', function (Request $request) { 
     auth()->logout();
-    return redirect('/'); 
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+    return redirect('/');
 })->name('logout');

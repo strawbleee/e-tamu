@@ -25,7 +25,7 @@
             background: linear-gradient(135deg, rgba(13,71,161,0.92), rgba(33,150,243,0.75)), url('{{ asset("images/gedung-tegal.png") }}');
             background-size:cover;
             background-position:center;
-            padding:30px 0;
+            padding:40px 0;
             display:flex;
             justify-content:center;
             align-items:flex-start;
@@ -34,59 +34,67 @@
             overflow-y:auto;
             transition: opacity 0.5s ease;
         }
+
+        /* CARD DIPERBESAR UNTUK ANJUNGAN DISPLAY BESAR */
         .card{
             width:92%;
-            max-width:850px;
+            max-width:1200px; /* Diperbesar dari 850px ke 1200px */
             margin:20px auto;
-            background:rgba(255,255,255,0.12);
-            backdrop-filter:blur(18px);
-            -webkit-backdrop-filter:blur(18px);
-            padding:45px;
-            border-radius:30px;
-            box-shadow: 0 20px 45px rgba(0,0,0,0.25);
-            border:1px solid rgba(255,255,255,0.18);
+            background:rgba(255,255,255,0.18);
+            backdrop-filter:blur(22px);
+            -webkit-backdrop-filter:blur(22px);
+            padding:60px;
+            border-radius:40px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.35);
+            border:2px solid rgba(255,255,255,0.3);
         }
         .logo{
-            width:90px;
+            width:120px; /* Diperbesar dari 90px */
             display:block;
-            margin:0 auto 15px;
+            margin:0 auto 20px;
             pointer-events: none;
         }
         .header{
             text-align:center;
-            margin-bottom:28px;
+            margin-bottom:35px;
         }
         .instansi{
             color:#ffffff;
-            font-size:30px;
+            font-size:38px; /* Diperbesar dari 30px */
             font-weight:800;
-            letter-spacing:0.4px;
+            letter-spacing:0.5px;
         }
         .kabupaten{
-            color:rgba(255,255,255,0.76);
-            font-size:18px;
-            margin-bottom:18px;
+            color:rgba(255,255,255,0.85);
+            font-size:24px; /* Diperbesar dari 18px */
+            margin-bottom:22px;
+            font-weight: 500;
         }
         h2{
             color:#ffffff;
-            font-size:38px;
+            font-size:48px; /* Diperbesar dari 38px */
             font-weight:800;
-            margin-bottom:8px;
+            margin-bottom:12px;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
         }
         .subtitle{
-            color:rgba(255,255,255,0.82);
-            font-size:18px;
-            margin-bottom:28px;
-            line-height:1.5;
+            color:rgba(255,255,255,0.95);
+            font-size:24px; /* Diperbesar dari 18px */
+            margin-bottom:35px;
+            line-height:1.4;
+            max-width: 950px;
+            margin-left: auto;
+            margin-right: auto;
         }
         .progress{
             width:100%;
-            height:12px;
-            background:rgba(255,255,255,0.22);
+            height:18px; /* Diperbesar dari 12px */
+            background:rgba(255,255,255,0.25);
             border-radius:30px;
             overflow:hidden;
-            margin-bottom:32px;
-            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+            margin-bottom:45px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.25);
         }
         .progress-bar{
             width: 0%; 
@@ -95,24 +103,25 @@
             border-radius:30px;
             transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         }
+
         .rating-group{
-            margin-bottom:24px;
-            background: rgba(255,255,255,0.05);
-            padding: 15px 20px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom:32px;
+            background: rgba(255,255,255,0.08);
+            padding: 24px 30px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
         }
         .rating-label{
-            font-size:19px;
+            font-size:24px; /* Diperbesar dari 19px */
             font-weight:bold;
-            margin-bottom:12px;
+            margin-bottom:14px;
             color:#ffffff;
         }
         .stars{
             display:flex;
             justify-content:flex-start;
-            gap:15px;
-            margin-bottom:8px;
+            gap:20px; /* Diperlebar gap antar bintang */
+            margin-bottom:12px;
             touch-action: manipulation;
         }
         .stars.disabled{
@@ -120,7 +129,7 @@
             opacity: 0.6;
         }
         .star{
-            font-size:46px;
+            font-size:60px; /* Diperbesar dari 46px agar ramah sentuhan */
             color:#E0E0E0;
             cursor:pointer;
             transition:.2s;
@@ -130,36 +139,39 @@
         }
         .star.active{
             color:#FFD54F;
-            text-shadow:0 0 12px rgba(255,213,79,0.5);
+            text-shadow:0 0 15px rgba(255,213,79,0.6);
         }
         .rating-text{
-            font-size:15px;
+            font-size:20px; /* Diperbesar dari 15px */
             font-weight:600;
             color:#FFD54F;
-            min-height:22px;
+            min-height:28px;
             text-align: left;
             padding-left: 2px;
         }
+
+        /* TOMBOL SELESAI & KIRIM JUMBO TOUCHSCREEN */
         .btn{
             width:100%;
-            padding:18px;
+            padding:24px; /* Diperbesar dari 18px */
             border:none;
             border-radius:50px;
             background:#43A047;
             color:white;
-            font-size:22px;
+            font-size:28px; /* Diperbesar dari 22px */
             font-weight:bold;
             cursor:pointer;
-            margin-top:28px;
+            margin-top:35px;
             transition:.3s;
             opacity:.4;
             pointer-events:none;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            letter-spacing: 1px;
         }
         .btn.active{
             opacity:1;
             pointer-events:auto;
-            box-shadow: 0 5px 20px rgba(67,160,71,.4);
+            box-shadow: 0 8px 25px rgba(67,160,71,.5);
         }
         .btn:hover{
             transform:scale(1.02);
@@ -169,6 +181,15 @@
         @keyframes fade{
             from{ opacity:0; transform:scale(.97); }
             to{ opacity:1; transform:scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .card { padding: 35px 25px; }
+            h2 { font-size: 34px; }
+            .subtitle { font-size: 18px; }
+            .stars { gap: 10px; }
+            .star { font-size: 46px; }
+            .btn { font-size: 22px; padding: 18px; }
         }
     </style>
 </head>

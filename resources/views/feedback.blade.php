@@ -17,8 +17,8 @@
         }
         html, body{
             width:100%;
-            height:100%;
-            overflow:hidden;
+            min-height:100vh;
+            overflow-x:hidden;
         }
         body{
             background: linear-gradient(135deg, rgba(13,71,161,.92), rgba(33,150,243,.75)), url('{{ asset("images/gedung-tegal.png") }}');
@@ -29,67 +29,85 @@
             align-items:center;
             animation:fade .6s ease-out;
             color:white;
-            opacity: 1; /* Pastikan default selalu kelihatan saat reload/error */
+            opacity: 1;
+            padding: 40px 0;
         }
+
+        /* CONTAINER JUMBO UNTUK ANJUNGAN DISPLAY BESAR */
         .container{
             width:92%;
-            max-width:900px;
-            background:rgba(255,255,255,.15);
-            backdrop-filter:blur(18px);
-            border-radius:30px;
-            padding:50px 40px;
+            max-width:1300px; /* Diperbesar dari 900px ke 1300px */
+            max-height: 96vh;
+            overflow-y: auto;
+            background:rgba(255,255,255,.18);
+            backdrop-filter:blur(22px);
+            -webkit-backdrop-filter:blur(22px);
+            border-radius:40px;
+            padding:60px 70px;
             text-align:center;
-            box-shadow: 0 20px 45px rgba(0,0,0,.25);
-            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 30px 60px rgba(0,0,0,.35);
+            border: 2px solid rgba(255,255,255,0.3);
+            margin: auto;
         }
+
+        .container::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
         .logo{
-            width:90px;
-            margin-bottom:20px;
+            width:120px; /* Diperbesar */
+            margin-bottom:25px;
             animation:float 3s ease-in-out infinite;
             pointer-events: none;
         }
         .title{
-            font-size:42px;
+            font-size:52px; /* Diperbesar dari 42px */
             font-weight:bold;
-            margin-bottom:10px;
+            margin-bottom:15px;
             animation:fadeTitle 1s ease-out;
-            text-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            text-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            letter-spacing: 1px;
         }
         .subtitle{
-            font-size:20px;
-            opacity:.9;
-            margin-bottom:35px;
+            font-size:26px; /* Diperbesar dari 20px */
+            opacity:.95;
+            margin-bottom:45px;
             line-height: 1.4;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
         }
+
         .input-wrapper{
-            max-width:520px;
+            max-width:700px; /* Diperbesar dari 520px ke 700px */
             margin:0 auto;
         }
         .input-group{
             display:flex;
             align-items:center;
             background:white;
-            border-radius:18px;
-            padding:0 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius:24px;
+            padding:5px 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
             transition: .35s;
         }
         .input-group:focus-within {
-            box-shadow: 0 0 20px rgba(255, 241, 118, 0.6);
+            box-shadow: 0 0 25px rgba(255, 241, 118, 0.8);
             transform: scale(1.02);
         }
         .input-group i{
-            font-size:26px;
+            font-size:36px; /* Diperbesar */
             color:#1565C0;
-            margin-right:14px;
+            margin-right:20px;
         }
         .input-group input{
             width:100%;
-            padding:20px 0;
+            padding:24px 0; /* Diperbesar */
             border:none;
             outline:none;
             background:transparent;
-            font-size:22px;
+            font-size:28px; /* Diperbesar dari 22px */
             color:#222;
             font-weight: bold;
         }
@@ -97,60 +115,67 @@
             color:rgba(0,0,0,.35);
             font-weight: normal;
         }
+
         .error-message{
-            margin: 15px 0;
-            font-size:16px;
+            margin: 20px 0;
+            font-size:20px; /* Diperbesar */
             font-weight:600;
             color:#D32F2F;
             background:#FFEBEE;
-            border-radius:12px;
-            padding:12px;
+            border-radius:16px;
+            padding:16px;
             border: 1px solid #FFCDD2;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
+
+        /* TOMBOL JUMBO TOUCHSCREEN */
         .btn-submit{
             width:100%;
-            margin-top:20px;
-            padding:18px;
+            margin-top:25px;
+            padding:24px; /* Diperbesar */
             border:none;
             border-radius:50px;
             background:#43A047;
             color:white;
-            font-size:22px;
+            font-size:28px; /* Diperbesar dari 22px */
             font-weight:bold;
             cursor:pointer;
             transition:.3s;
-            box-shadow: 0 5px 15px rgba(67,160,71,.4);
+            box-shadow: 0 8px 25px rgba(67,160,71,.5);
+            letter-spacing: 1px;
         }
         .btn-submit:hover{
             transform:scale(1.02);
             background:#2E7D32;
         }
+
         .note{
-            margin-top:16px;
-            font-size:15px;
-            opacity:.8;
+            margin-top:22px;
+            font-size:20px; /* Diperbesar */
+            opacity:.9;
+            font-weight: 500;
         }
         .footer{
-            margin-top:45px;
-            font-size:17px;
-            opacity:.9;
-            border-top: 1px solid rgba(255,255,255,0.15);
-            padding-top: 25px;
+            margin-top:55px;
+            font-size:22px; /* Diperbesar */
+            opacity:.95;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 30px;
+            font-weight: 500;
         }
         .clock{
-            margin-top:20px;
-            font-size:20px;
+            margin-top:25px;
+            font-size:26px; /* Diperbesar */
             font-weight:bold;
-            letter-spacing:1px;
-            background: rgba(0,0,0,0.1);
+            letter-spacing:2px;
+            background: rgba(0,0,0,0.2);
             display: inline-block;
-            padding: 6px 20px;
+            padding: 10px 30px;
             border-radius: 50px;
         }
         .clock i {
             color: #FFF176;
-            margin-right: 6px;
+            margin-right: 10px;
         }
 
         /* Animasi Keyframes */
@@ -167,12 +192,12 @@
             to{ opacity:1; transform:translateY(0); }
         }
 
-        @media (max-width: 640px) {
-            .container { padding: 30px 20px; }
-            .title { font-size: 28px; }
-            .subtitle { font-size: 16px; }
-            .input-group input { font-size: 18px; padding: 15px 0; }
-            .btn-submit { font-size: 18px; }
+        @media (max-width: 768px) {
+            .container { padding: 35px 25px; }
+            .title { font-size: 34px; }
+            .subtitle { font-size: 18px; }
+            .input-group input { font-size: 20px; padding: 16px 0; }
+            .btn-submit { font-size: 20px; padding: 18px; }
         }
     </style>
 </head>
@@ -243,7 +268,7 @@
     // ==========================================
     // 2. INPUT FORMATTING (AUTO UPPERCASE)
     // ==========================================
-     Eustace.addEventListener("input", function() {
+    nomorAntrian.addEventListener("input", function() {
         this.value = this.value.toUpperCase();
     });
 
